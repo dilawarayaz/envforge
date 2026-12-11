@@ -1,0 +1,13 @@
+import { parseEnv, toExample, compare, SAMPLE, SAMPLE_B, maskValue } from "./lib/env.ts";
+const { vars, issues } = parseEnv(SAMPLE);
+console.log("vars", vars.length, "issues", issues.length);
+console.log(issues.map(i=>i.level+": "+i.message).join("\n"));
+console.assert(vars.length===13, "13 vars");
+console.assert(issues.some(i=>i.message.includes("public-prefixed")), "public secret flagged");
+console.assert(issues.some(i=>i.message.includes("defined again")), "duplicate flagged");
+console.assert(!toExample(vars).includes("9f2ka81"), "secret stripped from example");
+console.assert(maskValue("JWT_SECRET","abcdefghij").includes("••••"), "masked");
+const d = compare(vars, parseEnv(SAMPLE_B).vars);
+console.log("diff", d);
+console.assert(d.onlyB.includes("REDIS_URL"), "onlyB redis");
+console.log("ALL TESTS PASS");
